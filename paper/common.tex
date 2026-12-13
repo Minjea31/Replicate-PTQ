@@ -1,0 +1,25 @@
+\makeatletter
+\let\readrows\@@input
+\makeatother
+\usepackage[pagenumbers]{cvpr}
+\usepackage[hidelinks]{hyperref}
+\def\confName{Research draft}
+\def\confYear{2026}
+\newcommand{\concept}[1]{\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{concept.pdf}
+\caption{#1}\label{fig:overview}\end{figure*}}
+\newcommand{\mainresults}[1]{\begin{table*}[t]\centering\small
+\begin{tabular}{llrrrrrr}\toprule
+Qwen2.5 & Method & Seeds & WikiText-2 $\downarrow$ & TinyStories $\downarrow$ & LAMBADA (\%) $\uparrow$ & Fit (s) & Peak (MiB)\\\midrule
+\readrows rows.tex
+\bottomrule\end{tabular}
+\caption{#1}\label{tab:main}\end{table*}}
+\newcommand{\plotresults}[1]{\begin{figure*}[t]\centering
+\includegraphics[width=.93\linewidth]{intervals.pdf}
+\caption{#1}\label{fig:ci}\end{figure*}}
+\newcommand{\micro}[1]{\begin{table}[t]\centering\small
+\begin{tabular}{rrrrrr}\toprule
+& & \multicolumn{2}{c}{Dense} & \multicolumn{2}{c}{Token}\\
+$d$ & Flips & ms & MiB & ms & MiB\\\midrule
+\readrows solver.tex
+\bottomrule\end{tabular}\caption{#1}\label{tab:bench}\end{table}}

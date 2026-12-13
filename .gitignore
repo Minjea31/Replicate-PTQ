@@ -1,0 +1,16 @@
+.agents/
+.cache/
+.venv/
+__pycache__/
+.ruff_cache/
+*.so
+*.pyc
+*.safetensors
+*.bin
+*.pt
+*.pth
+.env*
+*.log
+*.aux
+*.out
+*.sty

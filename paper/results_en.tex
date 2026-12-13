@@ -1,0 +1,14 @@
+\paragraph{Pooled estimates.}
+Pooled improves all six mean quality metrics relative to GPTQ 10\% in Table~\ref{tab:main}. On 0.5B, PPL changes by $-4.01$ and $-2.22$\%, and the accuracy gain is 2.69 points with interval $[0.43,4.95]$. On 1.5B, WikiText-2 improves by 1.55\%, while intervals for TinyStories ($[-1.10,0.45]$\%) and accuracy ($[-2.00,2.17]$ points) contain zero.
+
+\paragraph{Attribution.}
+Relative to Fixed, Pooled lowers WikiText-2 PPL by 2.21\% on 0.5B, while the corresponding interval on 1.5B contains zero. Feature yields the lowest quantized PPLs on 1.5B, yet increases TinyStories PPL on 0.5B by 0.25\% versus GPTQ 10\%. Choosing a different winner for each model after evaluation would overstate consistency.
+
+\paragraph{Solver.}
+Peak fitting allocations fall by 72.4\% and 77.6\% for Pooled on 0.5B and 1.5B. In Table~\ref{tab:bench}, Q projection timings are similar, while down projection at width 8960 is 7.83 times faster. Finite precision changes 205 of 2,359,296 and 41 of 13,762,560 codes, respectively. The main quality comparison may therefore include a small solver-order effect.
+
+\paragraph{Four times as many positions.}
+With 64 resampled windows and 512 positions on 0.5B at seed 17427, the two PPLs fall from 37.95 to 36.54 and from 12.40 to 12.12 versus GPTQ 10\%. Both accuracies are 40.10\%. Fitting time falls from 3.39 to 2.89 seconds, narrowing the speed ratio to 1.17. This single-seed comparison changes sample identity as well as size.
+
+\paragraph{Conclusion.}
+The Qwen results motivate independent checks of transfer, stronger controls and packed inference, which follow below.

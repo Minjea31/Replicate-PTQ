@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the archived software and experimental records."
+title: "Replicate-PTQ: Replicate Shrinkage and Token-Space Rounding for Small Calibration Sets"
+authors:
+  - name: Minjea31
+version: "1.0.0"
+repository-code: "https://github.com/Minjea31/Replicate-PTQ"
+type: software

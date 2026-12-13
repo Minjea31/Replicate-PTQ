@@ -1,0 +1,5 @@
+\paragraph{Scope of transfer.}
+Pooled lowers WikiText-2 and TinyStories PPL by 7.07\% and 4.08\% on TinyText. On Mistral A and B the fitting stage is 6.76 and 6.99 times faster. WikiText-2 PPL increases by 0.65\% in A and falls by 0.98\% in B. Accuracy changes by $-1.30$ points in B with interval $[-3.65,1.04]$. Both calibration and evaluation samples change, precluding attribution of the reversal. TinyStories improves in both runs.
+
+\paragraph{Storage-matched W3.}
+At 3.25 bits per weight, D+Pooled lowers the two PPLs by 11.09\% and 12.34\% versus D+GPTQ, winning on both corpora at each seed. Against D+Fixed the average improvements are 10.47\% and 13.83\%. Accuracy differs from D+GPTQ by $-1.04$ points with interval $[-4.34,2.43]$. WikiText-2 PPL for D+Pooled varies substantially across seeds (76.93, 117.34, 85.44), a source of uncertainty excluded by window resampling. The evidence supports a narrow PPL gain under low-sample W3. Other W3 model families and larger calibration sets remain untested.

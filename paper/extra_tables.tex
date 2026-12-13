@@ -1,0 +1,18 @@
+\newcommand{\validationtable}[1]{\begin{table*}[t]
+\centering\footnotesize\begin{tabular}{llrrrrrr}
+\toprule
+Experiment & Method & Bits & Wiki PPL & Stories PPL & Acc. (\%) & Fit (s) & Peak (MiB) \\\midrule
+\readrows validation_rows.tex
+\bottomrule\end{tabular}
+\caption{#1}\label{tab:extra}
+\end{table*}}
+\newcommand{\validationfigure}[1]{\begin{figure*}[t]\centering
+\includegraphics[width=.88\linewidth]{validation.pdf}
+\caption{#1}\label{fig:extra}\end{figure*}}
+\newcommand{\decodetable}[1]{\begin{table}[t]\centering\footnotesize
+\begin{tabular}{lrrr}\toprule
+Method & Median ms & p95 ms & Tokens/s\\\midrule
+FP16 & 10.744 & 10.800 & 93.07\\
+GPTQ 10\% & 11.925 & 11.993 & 83.86\\
+Pooled & 11.895 & 11.948 & 84.07\\
+\bottomrule\end{tabular}\caption{#1}\label{tab:decode}\end{table}}

@@ -1,0 +1,49 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\input{common}
+\title{Which Correlations Should GPTQ Trust?\\Replicate Shrinkage and Token-Space Rounding for Small Calibration Sets}
+\author{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{abstract_en}
+\end{abstract}
+\section{Motivation}
+A calibration matrix with 128 sampled positions and thousands of input channels leaves a large null space. GPTQ~\cite{gptq} can move future weights to compensate for rounding in that sample. Which of those cancellations should survive a change in input? We measure whether off-diagonal structure repeats across disjoint sets of sequences, then use this measurement before rounding. The deployment grid is unchanged.
+
+DASH-Q~\cite{dash} also studies unreliable curvature and combines a diagonal approximation with iterative scale fitting. Shrinkage of noisy correlations is established in statistics~\cite{shrink}. Our question is narrower. Can a fold-derived estimate preserve useful correlations at fixed scales, and can the resulting conditional rounding be performed without constructing a feature-square inverse? We test statistical and computational effects separately. We make no priority claim for diagonal-plus-low-rank matrices or the Woodbury identity.
+\concept{Calibration and rounding. Color intensity illustrates attenuation, not measured correlation values. The orange group is rounded after relaxing all remaining blue groups.}
+\section{Estimating repeatable curvature}
+Let $X\in\mathbb R^{N\times d}$ contain sampled input rows. For each channel divide by its pooled root mean square, floored at $10^{-4}$. Split whole sequences into $K=4$ equal folds. Let $c_{ki}$ be row $i$, with its diagonal entry removed, of the normalized second moment in fold $k$. Write $\bar c_i$ for its fold mean. Estimate repeatable signal and sampling noise by
+\input{energy}
+Before clipping, $s_i$ equals the mean of $c_{ki}^\top c_{\ell i}$ over distinct pairs. Under fixed normalization and independent equal-mean replicates $c_{ki}=\mu_i+\eta_{ki}$, its expectation is $\|\mu_i\|^2$. The second term estimates $\mathbb E\|\bar\eta_i\|^2$ by sample variance divided by $K$. Shared empirical normalization, dependent text and clipping limit this interpretation.
+
+For scalar attenuation $a$, the expected squared error of $a\bar c_i$ is $(1-a)^2\|\mu_i\|^2+a^2\mathbb E\|\bar\eta_i\|^2$. Its minimizer motivates $\lambda_i=s_i/(s_i+v_i)$ for Feature. Pooled sums the clipped estimates separately over channels before taking the ratio, assigning one value to each shared input. A zero denominator yields zero. Fixed uses $0.8$. We apply the estimates to unnormalized inputs:
+\input{metric}
+Here $D$ is diagonal and $\epsilon=\max(0.01\,\mathrm{tr}(G)/d,10^{-8})$. The diagonal is $G_{ii}+\epsilon$. Off-diagonals are scaled by $\sqrt{\lambda_i\lambda_j}$. This symmetric choice ensures positive definiteness after damping. The scalar risk argument does not prove optimality of this symmetrization or of model perplexity. For any fold matrix $U$ divided by the square root of its row count, row energies follow from
+$\operatorname{diag}((U^\top U)^2)=\sum_t U_{t,:}\odot[(UU^\top)U]_{t,:}$
+after subtracting squared diagonal entries.
+\mainresults{Fixed group scales, all decoder projections. Perplexities use mean token loss across seeds. Fit is the median summed layer fitting time, and peak is the largest live PyTorch allocation during fitting. FP16 and RTN have no curvature fitting stage.}
+\section{Conditional rounding in token space}
+Store weights as output-by-input matrices. For a current group $B$ followed by suffix $R$, minimize the quadratic $\mathrm{tr}((Q-W)H(Q-W)^\top)$ over the continuous suffix. Starting with $A=0$, use
+\input{solve}
+Here $Q_B$ contains dequantized values. To see the equivalence, eliminating the suffix gives the Schur complement $H_{BB}-H_{BR}H_{RR}^{-1}H_{RB}=S_B$ by Woodbury. The additional suffix displacement is
+\[
+(V_B-Q_B)H_{BR}H_{RR}^{-1}
+=(V_B-Q_B) Z_B^\top K_R^{-1} Z_R D_R^{-1}.
+\]
+It has exactly the form accumulated by $A$. Induction yields dense GPTQ's conditional centers and local curvatures in exact arithmetic for the same order, scales and tie rule. A finite-precision rounding change may propagate. This is equivalence to greedy rounding, without a global integer optimality guarantee.
+
+For group size $g$ we build suffix factors in reverse and round forward. Cached factors require $O(Nd+dg+N^2)$ storage plus $O(mN)$ for an $m$-row accumulator, excluding the weights. Repeated factorizations cost $O((d/g)(N^3+g^3)+dN^2+dgN)$. The approach targets $N\ll d$. Increasing $N$ can remove the speed advantage.
+\plotresults{Paired 95 percent percentile intervals over windows or examples. Each comparison averages the same three calibration seeds before resampling. Negative PPL change and positive accuracy change are favorable.}
+\micro{Same Pooled metric, first 1.5B block, Q and down. Flips count different integer codes. Medians of 12 alternating trials after warmup. MiB measures additional peak allocated memory.}
+\section{Experimental protocol}
+We stream Qwen2.5 base models~\cite{qwen} through one RTX 3070 Laptop GPU. Within each original block we capture four inputs for Q/K/V, O, gate/up and down using preceding quantized blocks. The seven projections use natural order, group size 128, signed codes $[-8,7]$ and one FP16 scale $\max(\max w/7,-\min w/8,2^{-24})$ per row group. This costs 4.125 bits per affected weight. Embeddings, head, norms and biases remain FP16. Evaluation reconstructs FP16 matrices. Dense controls use mean-diagonal damping of 1 or 10 percent in our matched implementation.
+
+We sample 16 validation windows from WikiText-2~\cite{wiki}, retaining every sixteenth position in the first 128 tokens. Main calibration seeds are 17427, 20731 and 60913. FP16, RTN and the 1 percent reference use the first run. We score 64 disjoint windows per corpus, 128 predictions each, on WikiText-2 test and TinyStories validation~\cite{tiny}. For 384 English LAMBADA examples~\cite{lambada}, we truncate to the last 129 tokens and require every token after the common prefix with the last space-delimited word removed to be the top prediction. This is a custom subset evaluation.
+\section{Results and limitations}
+\input{results_en}
+\paragraph{Measurement boundaries.}
+We synchronize around calibration capture, factor formation, rounding and FP16 weight replacement. Common scale preparation, block propagation, checkpoint I/O, packing and evaluation are excluded. The isolated solver starts from $Z,D$. Neither experiment measures packed inference throughput. Intervals use 10,000 paired draws with fixed calibration seeds. They exclude between-model uncertainty and have no multiplicity correction. We treat them as exploratory.
+\input{extended_en}
+\input{refs}
+\end{document}

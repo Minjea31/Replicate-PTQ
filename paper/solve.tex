@@ -1,0 +1,7 @@
+\begin{align}
+K_R&=I+Z_R D_R^{-1}Z_R^\top,\\
+S_B&=D_B+Z_B^\top K_R^{-1}Z_B,\\
+V_B&=W_B+A Z_B D_B^{-1},\\
+Q_B&=\operatorname{GPTQ}(V_B,S_B),\\
+A&\leftarrow A+(V_B-Q_B)(K_R^{-1} Z_B)^\top.
+\end{align}

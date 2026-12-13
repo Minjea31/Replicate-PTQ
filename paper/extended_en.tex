@@ -1,0 +1,22 @@
+\input{extra_tables}
+\decodetable{Qwen2.5-0.5B batch-one cached decode. The p95 is taken over 12 trial averages of 32 steps each.}
+\validationtable{Additional evaluation. Bits include theoretical group metadata. D denotes an affine grid fitted with the DASH-Q equations. D+GPTQ, D+Fixed and D+Pooled change the rounding rule on such grids. The last four rows aggregate three seeds using average NLL, mean accuracy, median fit time and maximum memory. Other rows use one seed.}
+\section{External and matched-grid evaluation}
+\paragraph{Model transfer.}
+TinyText denotes the Llama language decoder of TinyLLaVA-1.5B~\cite{tinyllava}. This test excludes the vision tower and projector. Mistral-7B-v0.1~\cite{mistral} was streamed in 32 blocks. TinyText and Mistral A use seed 17427, 32 windows per corpus and 96 last-word examples. Mistral B uses 20731, 64 windows and 384 examples. Some items overlap. We report both runs separately.
+
+\paragraph{Fixed attenuation.}
+For Qwen2.5-0.5B at seed 17427, a fixed coefficient of 0.4 gives 35.56 WikiText-2 PPL versus 36.33 for Pooled. A coefficient of 0.6 gives 12.17 TinyStories PPL versus 12.36. This post hoc sensitivity test highlights that a calibration-based rule can be convenient without outperforming all fixed settings.
+
+\paragraph{External controls.}
+We use MIT HAN Lab's AWQ~\cite{awq} scale search, clipping and pseudo-quantization functions. Sampling 128 activations restricts the search to eight reindexed positions per sequence, unlike a full-context official run. We budget one FP16 scale and a 4-bit zero point per 128 weights. D follows DASH-Q~\cite{dash} Algorithm 1 with nine weighted regressions, ridge 0.01 and unnormalized sums of squared inputs. We add no separate smoothing step, which is unspecified in that algorithm. We hold group size at 128 even for W3, whereas the paper uses 64 for W3. These comparisons apply to the constrained calibration setting.
+\validationfigure{Paired 95 percent intervals. The first three comparisons use Pooled against GPTQ 10\%, followed by the same comparison at signed W3. The last three rows compare D+Pooled to equal-storage controls.}
+\paragraph{Three-bit evaluation.}
+We evaluate 48 windows and 192 examples. Signed W3 uses seed 17427. The affine grids use three seeds. With an FP16 scale $s$ and offset $z$ per group, reconstruction is $\hat w=sq-z$. For $L=2^{b-1}$,
+\[
+w-\hat w=(w+z-Ls)-s(q-L).
+\]
+This allows signed rounding of $w+z-Ls$ using the same solver. D+Fixed uses 0.4. Earlier quantized blocks affect subsequent calibration inputs, so fitted grid values need not remain identical across arms.
+\paragraph{Packed decoding.}
+A CUDA matrix-vector kernel reads two signed codes per byte. Both INT4 arms use the same kernel. We prefill 64 tokens, then feed 32 fixed continuation tokens with KV updates. Three warmup rounds precede 12 measured rounds in rotating order. Timing includes the output head and excludes prefill, tokenization and sampling. For one step on the first input the relative $L_2$ logit discrepancies from the respective FP16 reconstructed quantized models were 0.140\% and 0.135\% for GPTQ and Pooled. Both top predictions matched their references. In this implementation both INT4 arms are slower than FP16 and their throughputs differ by less than 0.3\%.
+\input{verdict_en}
