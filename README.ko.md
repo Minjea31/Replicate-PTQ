@@ -1,10 +1,10 @@
-![Replicate-PTQ](docs/banner.svg)
+![Replicate-PTQ](docs/banner.ko.svg)
 
-**[English](README.md) · [한글 논문](paper/KO.pdf) · [영문 논문](paper/EN.pdf) · [실험 기록](data/validation_summary.csv) · [재현 방법](docs/reproduce.md)**
+**[전체 설명](README.md) · [English](README.en.md) · [한글 논문](paper/KO.pdf)**
 
 ## GPTQ는 어떤 채널 관계를 믿어야 할까?
 
-두 입력 채널이 보정 문장에서 비슷하게 움직이면 첫 가중치의 올림 오차를 둘째 가중치를 내려 상쇄할 수 있습니다. 새로운 문장에서도 두 채널이 함께 움직여야 이 보상이 유효합니다.
+두 입력 채널이 보정 문장에서 비슷하게 움직이면 한쪽 가중치를 올림할 때 생긴 오차를 다른 쪽 가중치의 내림으로 상쇄할 수 있습니다. 새로운 문장에서도 두 채널이 함께 움직여야 이 보상이 유효합니다.
 
 Replicate-PTQ는 보정 문장을 네 묶음으로 나누고 각 묶음에서 반복되는 관계의 크기를 측정합니다. 묶음에 따라 달라지는 관계의 영향은 줄이고, 채널별 입력 에너지는 보존합니다. 이 계산은 가중치를 반올림할 때 쓰며 추론 모델에는 별도 모듈을 추가하지 않습니다.
 
@@ -42,4 +42,4 @@ make figures
 
 [가중치 반올림 코드](rptq/replicate_curvature.py) · [실험별 결과](data/validation_summary.csv) · [신뢰구간](data/validation_ci.csv) · [디코딩 기록](data/decode.json)
 
-이 저장소는 연구 시점의 결과를 보존한 공개 아카이브입니다. 논문은 동료 심사 전 연구 원고입니다.
+[전체 실험과 수식은 기본 README에서 확인할 수 있습니다.](README.md) 논문은 동료 심사 전 연구 원고입니다.
